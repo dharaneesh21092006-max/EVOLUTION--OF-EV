@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EV Evolution</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   RESET & TOKENS
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+
+:root{
+  --white:#ffffff;
+  --off-white:#f7f7f7;
+  --light-gray:#e8e8e8;
+  --mid-gray:#aaaaaa;
+  --dark-gray:#333333;
+  --black:#0a0a0a;
+  --accent:#3e8cff;
+  --accent-dark:#1a5fd4;
+  --danger:#e02020;
+  --font:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --transition:all 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+  --shadow:0 8px 32px rgba(0,0,0,0.12);
+  --shadow-lg:0 20px 60px rgba(0,0,0,0.18);
+}
+
+body{
+  font-family:var(--font);
+  background:var(--white);
+  color:var(--black);
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* ═══════════════════════════════════════════════════
+   HEADER — Tesla-style transparent → white on scroll
+═══════════════════════════════════════════════════ */
+#header{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:1000;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  background:rgba(255,255,255,0);
+  backdrop-filter:blur(0px);
+  transition:var(--transition);
+}
+#header.solid{
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(20px);
+  box-shadow:0 1px 0 rgba(0,0,0,0.08);
+}
+#header.dark-mode{
+  background:rgba(10,10,10,0);
+}
+#header.dark-mode.solid{
+  background:rgba(10,10,10,0.92);
+}
+
+/* Logo */
+.logo{
+  font-size:1.4rem;
+  font-weight:700;
+  letter-spacing:-0.03em;
+  color:var(--white);
+  text-decoration:none;
+  transition:color 0.3s;
+}
+#header.solid .logo{color:var(--black)}
+.logo span{color:var(--accent)}
+
+/* Nav */
+.nav{
+  display:flex;
+  gap:4px;
+  align-items:center;
+  list-style:none;
+}
+.nav a{
+  font-size:0.8125rem;
+  font-weight:500;
+  color:var(--white);
+  text-decoration:none;
+  padding:6px 14px;
+  border-radius:4px;
+  letter-spacing:0.01em;
+  transition:var(--transition);
+}
+#header.solid .nav a{color:var(--dark-gray)}
+.nav a:hover{background:rgba(255,255,255,0.15)}
+#header.solid .nav a:hover{background:rgba(0,0,0,0.06)}
+
+/* Header right */
+.hdr-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.hdr-btn{
+  font-family:var(--font);
+  font-size:0.8125rem;
+  font-weight:500;
+  letter-spacing:0.01em;
+  padding:7px 16px;
+  border-radius:4px;
+  cursor:pointer;
+  border:none;
+  transition:var(--transition);
+}
+.hdr-btn-ghost{
+  background:rgba(255,255,255,0.15);
+  color:var(--white);
+}
+#header.solid .hdr-btn-ghost{
+  background:rgba(0,0,0,0.06);
+  color:var(--dark-gray);
+}
+.hdr-btn-ghost:hover{background:rgba(255,255,255,0.25)}
+#header.solid .hdr-btn-ghost:hover{background:rgba(0,0,0,0.1)}
+.hdr-btn-solid{
+  background:var(--accent);
+  color:var(--white);
+}
+.hdr-btn-solid:hover{background:var(--accent-dark);transform:translateY(-1px)}
+
+/* Hamburger */
+.hamburger{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+  background:none;
+  border:none;
+  padding:4px;
+}
+.hamburger span{
+  display:block;width:22px;height:2px;
+  background:var(--white);
+  border-radius:2px;
+  transition:var(--transition);
+}
+#header.solid .hamburger span{background:var(--dark-gray)}
+
+/* Mobile nav drawer */
+.mobile-nav{
+  display:none;
+  position:fixed;
+  top:56px;left:0;right:0;
+  background:rgba(255,255,255,0.97);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--light-gray);
+  z-index:999;
+  padding:16px 24px 24px;
+  flex-direction:column;
+  gap:4px;
+}
+.mobile-nav.open{display:flex}
+.mobile-nav a{
+  font-size:1rem;
+  font-weight:500;
+  color:var(--dark-gray);
+  text-decoration:none;
+  padding:12px 0;
+  border-bottom:1px solid var(--light-gray);
+}
+.mobile-nav a:last-child{border-bottom:none}
+
+/* ═══════════════════════════════════════════════════
+   HERO PANELS — full-screen sections like Tesla
+═══════════════════════════════════════════════════ */
+.hero-panel{
+  position:relative;
+  width:100%;
+  height:100vh;
+  min-height:600px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  overflow:hidden;
+  background:var(--black);
+}
+
+/* BG image fills panel */
+.hero-panel .panel-bg{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  transition:transform 0.6s ease;
+}
+.hero-panel:hover .panel-bg{transform:scale(1.02)}
+
+/* Subtle gradient at bottom for text readability */
+.hero-panel .panel-grad{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:50%;
+  background:linear-gradient(to top,rgba(0,0,0,0.55) 0%,transparent 100%);
+  pointer-events:none;
+}
+.hero-panel .panel-grad-top{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:30%;
+  background:linear-gradient(to bottom,rgba(0,0,0,0.3) 0%,transparent 100%);
+  pointer-events:none;
+}
+
+/* Panel text */
+.panel-content{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  padding-top:80px;
+  width:100%;
+}
+.panel-content .eyebrow{
+  font-size:0.75rem;
+  font-weight:500;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.7);
+  margin-bottom:10px;
+}
+.panel-content h1{
+  font-size:clamp(2.8rem,6vw,5rem);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  color:var(--white);
+  line-height:1.05;
+  margin-bottom:6px;
+}
+.panel-content h2{
+  font-size:clamp(1.8rem,4vw,3.2rem);
+  font-weight:600;
+  letter-spacing:-0.02em;
+  color:var(--white);
+  line-height:1.1;
+  margin-bottom:6px;
+}
+.panel-content .panel-sub{
+  font-size:0.9375rem;
+  color:rgba(255,255,255,0.85);
+  margin-bottom:28px;
+  font-weight:400;
+}
+
+/* Panel CTA row at bottom */
+.panel-ctas{
+  position:absolute;
+  bottom:60px;
+  left:0;right:0;
+  z-index:2;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:0 20px;
+}
+
+/* CTA buttons — Tesla style pill */
+.cta-btn{
+  font-family:var(--font);
+  font-size:0.9375rem;
+  font-weight:500;
+  letter-spacing:0.01em;
+  padding:12px 32px;
+  border-radius:4px;
+  cursor:pointer;
+  border:none;
+  min-width:200px;
+  text-align:center;
+  transition:var(--transition);
+  text-decoration:none;
+  display:inline-block;
+}
+.cta-white{
+  background:rgba(255,255,255,0.9);
+  color:var(--black);
+}
+.cta-white:hover{background:var(--white);transform:translateY(-2px);box-shadow:var(--shadow)}
+.cta-dark{
+  background:rgba(30,30,30,0.75);
+  color:var(--white);
+  backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,0.2);
+}
+.cta-dark:hover{background:rgba(30,30,30,0.9);transform:translateY(-2px)}
+.cta-accent{background:var(--accent);color:var(--white)}
+.cta-accent:hover{background:var(--accent-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(62,140,255,0.35)}
+
+/* Panel tag badge */
+.panel-tag{
+  display:inline-block;
+  font-size:0.6875rem;
+  font-weight:600;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border-radius:3px;
+  margin-bottom:14px;
+  background:rgba(255,255,255,0.15);
+  color:var(--white);
+  border:1px solid rgba(255,255,255,0.25);
+  backdrop-filter:blur(8px);
+}
+
+/* Panel spec strip */
+.panel-specs{
+  position:absolute;
+  bottom:130px;
+  left:0;right:0;
+  z-index:2;
+  display:flex;
+  justify-content:center;
+  gap:48px;
+}
+.pspec{text-align:center}
+.pspec-val{
+  font-size:1.5rem;
+  font-weight:600;
+  color:var(--white);
+  line-height:1;
+}
+.pspec-key{
+  font-size:0.6875rem;
+  color:rgba(255,255,255,0.65);
+  letter-spacing:0.08em;
+  margin-top:4px;
+  text-transform:uppercase;
+}
+
+/* ═══════════════════════════════════════════════════
+   VIDEO SECTION
+═══════════════════════════════════════════════════ */
+.video-section{
+  position:relative;
+  width:100%;
+  height:100vh;
+  min-height:600px;
+  overflow:hidden;
+  background:var(--black);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.video-section video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0.88;
+}
+.video-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.3) 0%,
+    transparent 30%,
+    transparent 60%,
+    rgba(0,0,0,0.6) 100%
+  );
+  pointer-events:none;
+}
+.video-content{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  padding:0 20px;
+}
+.video-content h2{
+  font-size:clamp(2.2rem,5vw,4rem);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  color:var(--white);
+  margin-bottom:12px;
+  line-height:1.05;
+}
+.video-content p{
+  font-size:1rem;
+  color:rgba(255,255,255,0.8);
+  margin-bottom:32px;
+  max-width:480px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.play-ring{
+  width:72px;height:72px;
+  border:2px solid rgba(255,255,255,0.6);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  margin:0 auto 32px;
+  transition:var(--transition);
+  backdrop-filter:blur(8px);
+  background:rgba(255,255,255,0.1);
+}
+.play-ring:hover{
+  border-color:var(--white);
+  background:rgba(255,255,255,0.2);
+  transform:scale(1.08);
+}
+.play-ring svg{margin-left:4px}
+.video-bottom{
+  position:absolute;
+  bottom:48px;left:0;right:0;
+  z-index:2;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 48px;
+}
+.video-label{
+  font-size:0.75rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+}
+.video-title-side{
+  font-size:1.1rem;
+  font-weight:600;
+  color:rgba(255,255,255,0.9);
+  letter-spacing:-0.01em;
+}
+
+/* ═══════════════════════════════════════════════════
+   STATS BAR
+═══════════════════════════════════════════════════ */
+.stats-bar{
+  background:var(--off-white);
+  border-top:1px solid var(--light-gray);
+  border-bottom:1px solid var(--light-gray);
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+}
+.stat-cell{
+  padding:36px 24px;
+  text-align:center;
+  border-right:1px solid var(--light-gray);
+  transition:background 0.25s;
+}
+.stat-cell:last-child{border-right:none}
+.stat-cell:hover{background:var(--white)}
+.stat-num{
+  font-size:2.25rem;
+  font-weight:700;
+  letter-spacing:-0.04em;
+  color:var(--black);
+  line-height:1;
+  margin-bottom:4px;
+}
+.stat-unit{font-size:1.2rem;font-weight:500}
+.stat-desc{
+  font-size:0.8125rem;
+  color:var(--mid-gray);
+  letter-spacing:0.02em;
+}
+
+/* ═══════════════════════════════════════════════════
+   FEATURES GRID
+═══════════════════════════════════════════════════ */
+.features-section{
+  padding:100px 48px;
+  background:var(--white);
+  max-width:1200px;
+  margin:0 auto;
+}
+.section-header{
+  text-align:center;
+  margin-bottom:64px;
+}
+.section-header .label{
+  font-size:0.75rem;
+  font-weight:600;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:12px;
+}
+.section-header h2{
+  font-size:clamp(2rem,4vw,3rem);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  color:var(--black);
+  line-height:1.1;
+  margin-bottom:16px;
+}
+.section-header p{
+  font-size:1rem;
+  color:var(--mid-gray);
+  max-width:520px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+  background:var(--light-gray);
+  border:1px solid var(--light-gray);
+  border-radius:8px;
+  overflow:hidden;
+}
+.feat-card{
+  background:var(--white);
+  padding:40px 32px;
+  transition:background 0.25s;
+}
+.feat-card:hover{background:var(--off-white)}
+.feat-icon{
+  font-size:1.75rem;
+  margin-bottom:20px;
+  display:block;
+}
+.feat-card h3{
+  font-size:1rem;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  color:var(--black);
+  margin-bottom:10px;
+}
+.feat-card p{
+  font-size:0.875rem;
+  color:var(--mid-gray);
+  line-height:1.65;
+}
+
+/* ═══════════════════════════════════════════════════
+   ORDER FORM SECTION
+═══════════════════════════════════════════════════ */
+.order-section{
+  padding:100px 48px;
+  background:var(--off-white);
+  border-top:1px solid var(--light-gray);
+}
+.order-inner{
+  max-width:1100px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;
+  align-items:start;
+}
+.order-left h2{
+  font-size:clamp(2rem,3.5vw,2.75rem);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  color:var(--black);
+  margin-bottom:16px;
+  line-height:1.1;
+}
+.order-left p{
+  font-size:0.9375rem;
+  color:var(--mid-gray);
+  line-height:1.7;
+  margin-bottom:32px;
+}
+.order-perks{display:flex;flex-direction:column;gap:14px}
+.perk{display:flex;align-items:center;gap:12px;font-size:0.875rem;color:var(--dark-gray)}
+.perk-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;
+}
+
+/* Form */
+.order-form{display:flex;flex-direction:column;gap:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{
+  font-size:0.75rem;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--dark-gray);
+}
+.form-group input,
+.form-group select{
+  font-family:var(--font);
+  font-size:0.9375rem;
+  color:var(--black);
+  background:var(--white);
+  border:1px solid var(--light-gray);
+  border-radius:4px;
+  padding:11px 14px;
+  outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(62,140,255,0.12);
+}
+.form-group select option{background:var(--white)}
+.btn-order{
+  font-family:var(--font);
+  font-size:0.9375rem;
+  font-weight:600;
+  letter-spacing:0.01em;
+  background:var(--black);
+  color:var(--white);
+  border:none;
+  border-radius:4px;
+  padding:13px;
+  cursor:pointer;
+  transition:var(--transition);
+  margin-top:6px;
+}
+.btn-order:hover{background:var(--dark-gray);transform:translateY(-1px);box-shadow:var(--shadow)}
+.form-feedback{
+  font-size:0.8125rem;
+  padding:10px 14px;
+  border-radius:4px;
+  display:none;
+}
+.form-feedback.ok{
+  display:block;
+  background:#e8f5e9;
+  color:#2e7d32;
+  border:1px solid #a5d6a7;
+}
+.form-feedback.err{
+  display:block;
+  background:#ffebee;
+  color:#c62828;
+  border:1px solid #ef9a9a;
+}
+
+/* ═══════════════════════════════════════════════════
+   TESTIMONIALS
+═══════════════════════════════════════════════════ */
+.testi-section{
+  padding:100px 48px;
+  background:var(--white);
+}
+.testi-inner{max-width:1100px;margin:0 auto}
+.testi-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+  margin-top:56px;
+}
+.testi-card{
+  background:var(--off-white);
+  border:1px solid var(--light-gray);
+  border-radius:8px;
+  padding:32px;
+  transition:var(--transition);
+}
+.testi-card:hover{
+  border-color:#d0d0d0;
+  box-shadow:var(--shadow);
+  transform:translateY(-4px);
+}
+.stars{color:#f5a623;font-size:0.875rem;letter-spacing:2px;margin-bottom:16px}
+.testi-text{
+  font-size:0.9375rem;
+  line-height:1.7;
+  color:var(--dark-gray);
+  margin-bottom:24px;
+  font-style:italic;
+}
+.testi-author{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#0040b0);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8125rem;font-weight:700;color:var(--white);
+  flex-shrink:0;
+}
+.author-name{font-size:0.875rem;font-weight:600;color:var(--black)}
+.author-role{font-size:0.75rem;color:var(--mid-gray);margin-top:1px}
+
+/* ═══════════════════════════════════════════════════
+   NEWSLETTER
+═══════════════════════════════════════════════════ */
+.newsletter-section{
+  padding:80px 48px;
+  background:var(--black);
+  text-align:center;
+}
+.newsletter-section h2{
+  font-size:clamp(1.75rem,3.5vw,2.5rem);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  color:var(--white);
+  margin-bottom:12px;
+}
+.newsletter-section p{
+  font-size:0.9375rem;
+  color:rgba(255,255,255,0.6);
+  margin-bottom:36px;
+}
+.nl-row{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  max-width:460px;
+  margin:0 auto;
+}
+.nl-row input{
+  flex:1;
+  font-family:var(--font);
+  font-size:0.9375rem;
+  padding:12px 16px;
+  border-radius:4px;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.08);
+  color:var(--white);
+  outline:none;
+  transition:border-color 0.2s;
+}
+.nl-row input::placeholder{color:rgba(255,255,255,0.35)}
+.nl-row input:focus{border-color:var(--accent)}
+.nl-btn{
+  font-family:var(--font);
+  font-size:0.875rem;
+  font-weight:600;
+  letter-spacing:0.02em;
+  padding:12px 24px;
+  border-radius:4px;
+  border:none;
+  background:var(--accent);
+  color:var(--white);
+  cursor:pointer;
+  transition:var(--transition);
+  white-space:nowrap;
+}
+.nl-btn:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.nl-feedback{
+  font-size:0.8125rem;
+  margin-top:14px;
+  color:rgba(255,255,255,0.5);
+  display:none;
+}
+.nl-feedback.ok{display:block;color:#81c784}
+.nl-feedback.err{display:block;color:#ef9a9a}
+
+/* ═══════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════ */
+footer{
+  background:var(--black);
+  border-top:1px solid rgba(255,255,255,0.08);
+  padding:64px 48px 32px;
+}
+.footer-top{
+  max-width:1200px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+  gap:48px;
+  margin-bottom:56px;
+}
+.footer-brand .logo{
+  display:inline-block;
+  margin-bottom:16px;
+}
+.footer-brand p{
+  font-size:0.875rem;
+  color:rgba(255,255,255,0.45);
+  line-height:1.7;
+  max-width:280px;
+}
+.footer-col h4{
+  font-size:0.6875rem;
+  font-weight:600;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.35);
+  margin-bottom:20px;
+}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:10px}
+.footer-col a{
+  font-size:0.875rem;
+  color:rgba(255,255,255,0.6);
+  text-decoration:none;
+  transition:color 0.2s;
+}
+.footer-col a:hover{color:var(--white)}
+
+/* Footer divider */
+.footer-divider{
+  max-width:1200px;
+  margin:0 auto 28px;
+  height:1px;
+  background:rgba(255,255,255,0.08);
+}
+
+/* Footer bottom */
+.footer-bottom{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.footer-legal{
+  display:flex;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.footer-legal a{
+  font-size:0.75rem;
+  color:rgba(255,255,255,0.35);
+  text-decoration:none;
+  transition:color 0.2s;
+}
+.footer-legal a:hover{color:rgba(255,255,255,0.7)}
+.footer-copy{
+  font-size:0.75rem;
+  color:rgba(255,255,255,0.3);
+}
+.footer-social{display:flex;gap:12px}
+.social-btn{
+  width:34px;height:34px;
+  border-radius:4px;
+  border:1px solid rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,0.5);
+  text-decoration:none;
+  font-size:0.75rem;
+  font-weight:700;
+  letter-spacing:0.05em;
+  transition:var(--transition);
+}
+.social-btn:hover{
+  border-color:rgba(255,255,255,0.35);
+  color:var(--white);
+  background:rgba(255,255,255,0.06);
+}
+
+/* Scroll-reveal */
+.reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 0.65s ease,transform 0.65s ease;
+}
+.reveal.in{opacity:1;transform:none}
+.delay-1{transition-delay:0.1s}
+.delay-2{transition-delay:0.2s}
+.delay-3{transition-delay:0.3s}
+
+/* ═══════════════════════════════════════════════════
+   MEDIA QUERIES
+═══════════════════════════════════════════════════ */
+
+/* Large desktops */
+@media(max-width:1280px){
+  .features-section,
+  .order-section,
+  .testi-section{padding:80px 40px}
+  .footer-top{grid-template-columns:2fr 1fr 1fr 1fr;gap:36px}
+}
+
+/* Tablets landscape / small desktops */
+@media(max-width:1024px){
+  .panel-specs{gap:32px;bottom:120px}
+  .features-grid{grid-template-columns:repeat(2,1fr)}
+  .order-inner{grid-template-columns:1fr;gap:48px}
+  .testi-grid{grid-template-columns:1fr 1fr}
+  .footer-top{grid-template-columns:1fr 1fr 1fr;gap:32px}
+  .footer-brand{grid-column:1/-1}
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+  .stat-cell:nth-child(2){border-right:none}
+  .video-bottom{padding:0 28px}
+}
+
+/* Tablets portrait */
+@media(max-width:768px){
+  #header{padding:0 20px}
+  .nav{display:none}
+  .hdr-btn-ghost{display:none}
+  .hamburger{display:flex}
+
+  .hero-panel{height:100svh}
+  .panel-content h1{font-size:2.4rem}
+  .panel-content h2{font-size:1.8rem}
+  .panel-specs{gap:20px;bottom:110px;flex-wrap:wrap;justify-content:center}
+  .panel-ctas{bottom:44px;gap:10px}
+  .cta-btn{min-width:160px;padding:11px 20px;font-size:0.875rem}
+
+  .video-bottom{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+    bottom:32px;
+    padding:0 24px;
+  }
+
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .stat-cell{padding:28px 16px}
+  .stat-num{font-size:1.875rem}
+
+  .features-section{padding:64px 24px}
+  .features-grid{grid-template-columns:1fr}
+  .feat-card{padding:32px 24px}
+
+  .order-section{padding:64px 24px}
+  .order-inner{gap:40px}
+  .form-row{grid-template-columns:1fr}
+
+  .testi-section{padding:64px 24px}
+  .testi-grid{grid-template-columns:1fr;gap:16px}
+
+  .newsletter-section{padding:60px 24px}
+  .nl-row{flex-direction:column}
+  .nl-btn{width:100%}
+
+  footer{padding:48px 24px 28px}
+  .footer-top{grid-template-columns:1fr 1fr;gap:28px}
+  .footer-brand{grid-column:1/-1}
+  .footer-bottom{flex-direction:column;align-items:flex-start;gap:16px}
+  .footer-legal{gap:16px}
+}
+
+/* Mobile */
+@media(max-width:480px){
+  .panel-content h1{font-size:2rem}
+  .panel-content h2{font-size:1.5rem}
+  .panel-content .panel-sub{font-size:0.875rem}
+  .panel-specs{display:none}
+  .cta-btn{min-width:140px}
+
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .stat-num{font-size:1.5rem}
+
+  .section-header h2{font-size:1.75rem}
+
+  .features-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+
+  .footer-top{grid-template-columns:1fr}
+  .footer-brand{grid-column:auto}
+  .footer-social{display:none}
+}
+
+/* Very small screens */
+@media(max-width:360px){
+  .panel-ctas{flex-direction:column;align-items:center}
+  .cta-btn{width:88%;min-width:0}
+  .hdr-btn-solid{font-size:0.75rem;padding:6px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════ -->
+<header id="header">
+  <a href="#" class="logo">EV<span>Evolution</span></a>
+
+  <ul class="nav">
+    <li><a href="#vehicles">Vehicles</a></li>
+    <li><a href="#video-section">Experience</a></li>
+    <li><a href="#features">Technology</a></li>
+    <li><a href="#order">Order</a></li>
+    <li><a href="#charging">Charging</a></li>
+  </ul>
+
+  <div class="hdr-right">
+    <button class="hdr-btn hdr-btn-ghost" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">Order Now</button>
+    <button class="hdr-btn hdr-btn-solid" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">Test Drive</button>
+    <button class="hamburger" id="ham-btn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#vehicles" onclick="closeMobileNav()">Vehicles</a>
+  <a href="#video-section" onclick="closeMobileNav()">Experience</a>
+  <a href="#features" onclick="closeMobileNav()">Technology</a>
+  <a href="#order" onclick="closeMobileNav()">Order</a>
+  <a href="#charging" onclick="closeMobileNav()">Charging</a>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO — FULL-SCREEN PANEL 1 (image1 — Glacier)
+═══════════════════════════════════════════════════ -->
+<section class="hero-panel" id="vehicles">
+  <div class="panel-bg" style="background-image:url('image1.png')"></div>
+  <div class="panel-grad-top"></div>
+  <div class="panel-grad"></div>
+
+  <div class="panel-content">
+    <div class="panel-tag">New — 2025 Model</div>
+    <h1>EV Glacier</h1>
+    <p class="panel-sub">Sport Estate · Starting at $74,900</p>
+  </div>
+
+  <div class="panel-specs">
+    <div class="pspec">
+      <div class="pspec-val">520 <span style="font-size:1rem">mi</span></div>
+      <div class="pspec-key">Range (EPA est.)</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">3.1<span style="font-size:1rem">s</span></div>
+      <div class="pspec-key">0–60 mph</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">205 <span style="font-size:1rem">mph</span></div>
+      <div class="pspec-key">Top Speed</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">18 <span style="font-size:1rem">min</span></div>
+      <div class="pspec-key">Charge 10–80%</div>
+    </div>
+  </div>
+
+  <div class="panel-ctas">
+    <a href="#order" class="cta-btn cta-white">Order Now</a>
+    <a href="#video-section" class="cta-btn cta-dark">Watch Film</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO — PANEL 2 (image2 — Phantom)
+═══════════════════════════════════════════════════ -->
+<section class="hero-panel" id="phantom-panel">
+  <div class="panel-bg" style="background-image:url('image2.png')"></div>
+  <div class="panel-grad-top"></div>
+  <div class="panel-grad"></div>
+
+  <div class="panel-content">
+    <div class="panel-tag">Bestseller</div>
+    <h2>EV Phantom</h2>
+    <p class="panel-sub">Executive Sedan · Starting at $58,900</p>
+  </div>
+
+  <div class="panel-specs">
+    <div class="pspec">
+      <div class="pspec-val">480 <span style="font-size:1rem">mi</span></div>
+      <div class="pspec-key">Range (EPA est.)</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">3.8<span style="font-size:1rem">s</span></div>
+      <div class="pspec-key">0–60 mph</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">190 <span style="font-size:1rem">mph</span></div>
+      <div class="pspec-key">Top Speed</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">22 <span style="font-size:1rem">min</span></div>
+      <div class="pspec-key">Charge 10–80%</div>
+    </div>
+  </div>
+
+  <div class="panel-ctas">
+    <a href="#order" class="cta-btn cta-white">Order Now</a>
+    <a href="#order" class="cta-btn cta-dark">Learn More</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO — PANEL 3 (image3 — Summit)
+═══════════════════════════════════════════════════ -->
+<section class="hero-panel" id="summit-panel">
+  <div class="panel-bg" style="background-image:url('image3.png')"></div>
+  <div class="panel-grad-top"></div>
+  <div class="panel-grad"></div>
+
+  <div class="panel-content">
+    <div class="panel-tag">Premium SUV</div>
+    <h2>EV Summit</h2>
+    <p class="panel-sub">7-Seat SUV · Starting at $69,900</p>
+  </div>
+
+  <div class="panel-specs">
+    <div class="pspec">
+      <div class="pspec-val">450 <span style="font-size:1rem">mi</span></div>
+      <div class="pspec-key">Range (EPA est.)</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">4.2<span style="font-size:1rem">s</span></div>
+      <div class="pspec-key">0–60 mph</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">175 <span style="font-size:1rem">mph</span></div>
+      <div class="pspec-key">Top Speed</div>
+    </div>
+    <div class="pspec">
+      <div class="pspec-val">25 <span style="font-size:1rem">min</span></div>
+      <div class="pspec-key">Charge 10–80%</div>
+    </div>
+  </div>
+
+  <div class="panel-ctas">
+    <a href="#order" class="cta-btn cta-white">Order Now</a>
+    <a href="#order" class="cta-btn cta-dark">Configure</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     VIDEO SECTION
+═══════════════════════════════════════════════════ -->
+<section class="video-section" id="video-section">
+  <video id="site-video" src="video1.mp4" loop muted playsinline preload="metadata"></video>
+  <div class="video-overlay"></div>
+
+  <div class="video-content">
+    <div class="play-ring" id="play-btn" title="Play / Pause">
+      <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5,3 19,12 5,21"/>
+      </svg>
+    </div>
+    <h2>Feel Every Kilometre</h2>
+    <p>Engineered for the road ahead. Silent power, effortless performance, zero compromise.</p>
+    <a href="#order" class="cta-btn cta-white">Reserve Yours</a>
+  </div>
+
+  <div class="video-bottom">
+    <span class="video-label">EV Evolution · 2025 Film</span>
+    <span class="video-title-side">Redefining the Drive</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STATS
+═══════════════════════════════════════════════════ -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-cell">
+    <div class="stat-num"><span id="s-cars">0</span><span class="stat-unit">K+</span></div>
+    <div class="stat-desc">Cars on the road</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num"><span id="s-charge">0</span><span class="stat-unit">K+</span></div>
+    <div class="stat-desc">Charging stations</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num"><span id="s-range">0</span><span class="stat-unit">mi</span></div>
+    <div class="stat-desc">Average range</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num"><span id="s-countries">0</span><span class="stat-unit">+</span></div>
+    <div class="stat-desc">Countries</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     FEATURES
+═══════════════════════════════════════════════════ -->
+<section id="features">
+  <div class="features-section">
+    <div class="section-header reveal">
+      <p class="label">Technology</p>
+      <h2>Built on a Better Foundation</h2>
+      <p>Every EV Evolution vehicle is engineered from the ground up to be safer, smarter, and more efficient than anything that came before.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <span class="feat-icon">🔋</span>
+        <h3>Solid-State Battery</h3>
+        <p>Our proprietary solid-state cells deliver 30% greater energy density and an industry-leading 15-minute fast charge capability.</p>
+      </div>
+      <div class="feat-card reveal delay-1">
+        <span class="feat-icon">🧠</span>
+        <h3>Adaptive AI Driving</h3>
+        <p>Neural-net processing with 12 cameras, ultrasonic sensors, and forward-facing radar — reacting 40× faster than human reflexes.</p>
+      </div>
+      <div class="feat-card reveal delay-2">
+        <span class="feat-icon">🌬️</span>
+        <h3>Active Aerodynamics</h3>
+        <p>Retractable spoilers and adaptive air intakes automatically optimize drag coefficient from 0.19 Cd at speed.</p>
+      </div>
+      <div class="feat-card reveal delay-1">
+        <span class="feat-icon">🛡️</span>
+        <h3>5-Star Safety</h3>
+        <p>Highest NHTSA safety ratings. Pre-collision braking, lane-keep assist, and blind-spot monitoring standard on every model.</p>
+      </div>
+      <div class="feat-card reveal delay-2">
+        <span class="feat-icon">📲</span>
+        <h3>Over-the-Air Updates</h3>
+        <p>Your car improves overnight. New performance modes, interface updates, and safety patches delivered seamlessly via Wi-Fi.</p>
+      </div>
+      <div class="feat-card reveal delay-3">
+        <span class="feat-icon">🌿</span>
+        <h3>Zero-Waste Manufacturing</h3>
+        <p>100% renewable-powered factories. 94% recyclable materials. Every EV Evolution saves 50 tonnes of CO₂ over its lifecycle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     ORDER FORM
+═══════════════════════════════════════════════════ -->
+<section class="order-section" id="order">
+  <div class="order-inner">
+    <div class="order-left reveal">
+      <p class="label" style="font-size:0.75rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:12px">Schedule a Test Drive</p>
+      <h2>Experience It First-Hand</h2>
+      <p>A 60-minute drive. Open roads. No pressure. We bring the car to you anywhere in the country.</p>
+      <div class="order-perks">
+        <div class="perk"><div class="perk-dot"></div>Free doorstep delivery of the test vehicle</div>
+        <div class="perk"><div class="perk-dot"></div>Dedicated EV advisor for your session</div>
+        <div class="perk"><div class="perk-dot"></div>Transparent pricing — no hidden fees</div>
+        <div class="perk"><div class="perk-dot"></div>$500 deposit, fully refundable</div>
+        <div class="perk"><div class="perk-dot"></div>7-year / 150,000 mi battery warranty</div>
+      </div>
+    </div>
+
+    <div class="reveal delay-1">
+      <form class="order-form" id="order-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="f-fname" placeholder="Jane" required/>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="f-lname" placeholder="Smith" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="f-email" placeholder="jane@example.com" required/>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="f-phone" placeholder="+1 555 000 0000"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Select Model</label>
+            <select id="f-model" required>
+              <option value="">— Choose —</option>
+              <option value="glacier">EV Glacier — Sport Estate</option>
+              <option value="phantom">EV Phantom — Executive Sedan</option>
+              <option value="summit">EV Summit — Premium SUV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" id="f-date" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Preferred Color</label>
+          <select id="f-color">
+            <option value="">— Optional —</option>
+            <option value="Pearl White">Pearl White</option>
+            <option value="Midnight Silver">Midnight Silver</option>
+            <option value="Deep Blue">Deep Blue</option>
+            <option value="Obsidian Black">Obsidian Black</option>
+            <option value="Glacier Ice">Glacier Ice</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-order">Book Test Drive →</button>
+        <div class="form-feedback" id="order-msg"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TESTIMONIALS
+═══════════════════════════════════════════════════ -->
+<section class="testi-section" id="charging">
+  <div class="testi-inner">
+    <div class="section-header reveal">
+      <p class="label">Owner Stories</p>
+      <h2>What Drivers Are Saying</h2>
+      <p>Real people, real drives. Join over 62,000 EV Evolution owners worldwide.</p>
+    </div>
+
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The Glacier completely changed how I feel about driving. 520 miles between charges and it handles like a sports car. Best decision I've ever made."</p>
+        <div class="testi-author">
+          <div class="avatar">RK</div>
+          <div>
+            <div class="author-name">Ravi Kumar</div>
+            <div class="author-role">EV Glacier owner · Bangalore</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"I was a petrol-head my entire life. The Phantom converted me in 10 minutes flat. The instant torque is unlike anything I've experienced."</p>
+        <div class="testi-author">
+          <div class="avatar">PS</div>
+          <div>
+            <div class="author-name">Priya Sharma</div>
+            <div class="author-role">EV Phantom owner · Mumbai</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Three kids, family road trips, the school run — the Summit handles it all. Seven seats and still charges in 25 minutes. Absolutely remarkable."</p>
+        <div class="testi-author">
+          <div class="avatar">AM</div>
+          <div>
+            <div class="author-name">Arjun Menon</div>
+            <div class="author-role">EV Summit owner · Chennai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     NEWSLETTER
+═══════════════════════════════════════════════════ -->
+<section class="newsletter-section">
+  <h2>Stay Ahead of the Charge</h2>
+  <p>New model reveals, exclusive events, and EV insights. Straight to your inbox.</p>
+  <div class="nl-row">
+    <input type="email" id="nl-email" placeholder="your@email.com"/>
+    <button class="nl-btn" id="nl-btn">Subscribe</button>
+  </div>
+  <div class="nl-feedback" id="nl-msg"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">EV<span>Evolution</span></a>
+      <p>Pioneering sustainable mobility for a world that moves faster, cleaner, and smarter. Every kilometre counts.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Vehicles</h4>
+      <ul>
+        <li><a href="#vehicles">EV Glacier</a></li>
+        <li><a href="#phantom-panel">EV Phantom</a></li>
+        <li><a href="#summit-panel">EV Summit</a></li>
+        <li><a href="#order">Compare Models</a></li>
+        <li><a href="#order">Configurator</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Newsroom</a></li>
+        <li><a href="#">Investors</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Ownership</h4>
+      <ul>
+        <li><a href="#charging">Charging</a></li>
+        <li><a href="#">Service</a></li>
+        <li><a href="#">Owner Portal</a></li>
+        <li><a href="#">Warranty</a></li>
+        <li><a href="#">Insurance</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Find a Centre</a></li>
+        <li><a href="#">Roadside Assist</a></li>
+        <li><a href="#">Forum</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-bottom">
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+      <a href="#">Accessibility</a>
+    </div>
+    <p class="footer-copy">© 2025 EV Evolution. All rights reserved.</p>
+    <div class="footer-social">
+      <a href="#" class="social-btn" aria-label="Twitter">𝕏</a>
+      <a href="#" class="social-btn" aria-label="Instagram">IG</a>
+      <a href="#" class="social-btn" aria-label="YouTube">YT</a>
+      <a href="#" class="social-btn" aria-label="LinkedIn">in</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+/* ── Backend config ── */
+const API = window.location.port === '3000' ? '' : null;
+
+/* ── Header: solid on scroll ── */
+const hdr = document.getElementById('header');
+function updateHeader(){
+  const solid = window.scrollY > 30;
+  hdr.classList.toggle('solid', solid);
+}
+window.addEventListener('scroll', updateHeader, {passive:true});
+updateHeader();
+
+/* ── Mobile nav ── */
+const hamBtn   = document.getElementById('ham-btn');
+const mobileNav= document.getElementById('mobile-nav');
+hamBtn.addEventListener('click', () => mobileNav.classList.toggle('open'));
+function closeMobileNav(){ mobileNav.classList.remove('open') }
+
+/* ── Scroll reveal ── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in') });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+/* ── Stats counter ── */
+function countUp(el, target, decimals=0, dur=1600){
+  let start=null;
+  const step=ts=>{
+    if(!start) start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    const val = p * target;
+    el.textContent = decimals ? val.toFixed(decimals) : Math.floor(val).toLocaleString();
+    if(p<1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+let statsRun = false;
+const statsObs = new IntersectionObserver(entries => {
+  if(!entries[0].isIntersecting || statsRun) return;
+  statsRun = true;
+  statsObs.disconnect();
+  countUp(document.getElementById('s-cars'), 62.4, 1);
+  countUp(document.getElementById('s-charge'), 18.5, 1);
+  countUp(document.getElementById('s-range'), 490);
+  countUp(document.getElementById('s-countries'), 40);
+}, {threshold:0.4});
+statsObs.observe(document.getElementById('stats-bar'));
+
+/* Optionally load from API */
+if(API !== null){
+  fetch(`${API}/api/stats`).then(r=>r.json()).then(d=>{
+    if(!statsRun){
+      countUp(document.getElementById('s-cars'), d.carsOnRoad/1000, 1);
+      countUp(document.getElementById('s-charge'), d.chargingStations/1000, 1);
+      countUp(document.getElementById('s-range'), d.avgRange);
+      countUp(document.getElementById('s-countries'), d.countries);
+    }
+  }).catch(()=>{});
+}
+
+/* ── Video play/pause ── */
+const vid     = document.getElementById('site-video');
+const playBtn = document.getElementById('play-btn');
+const playIcon= document.getElementById('play-icon');
+const PAUSE_PATH = `<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>`;
+const PLAY_PATH  = `<polygon points="5,3 19,12 5,21"/>`;
+
+playBtn.addEventListener('click', ()=>{
+  if(vid.paused){ vid.play(); playIcon.innerHTML=PAUSE_PATH; }
+  else          { vid.pause(); playIcon.innerHTML=PLAY_PATH; }
+});
+
+/* ── Set min date ── */
+document.getElementById('f-date').min = new Date().toISOString().split('T')[0];
+
+/* ── Order form ── */
+document.getElementById('order-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const msg = document.getElementById('order-msg');
+  const body = {
+    name:  `${document.getElementById('f-fname').value} ${document.getElementById('f-lname').value}`.trim(),
+    email: document.getElementById('f-email').value,
+    phone: document.getElementById('f-phone').value,
+    model: document.getElementById('f-model').value,
+    color: document.getElementById('f-color').value,
+    date:  document.getElementById('f-date').value,
+  };
+
+  if(API !== null){
+    try{
+      const r = await fetch(`${API}/api/order`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const d = await r.json();
+      msg.className = r.ok ? 'form-feedback ok' : 'form-feedback err';
+      msg.textContent = r.ok ? `✓ ${d.message} — confirmation sent to ${body.email}.` : d.error;
+      if(r.ok) e.target.reset();
+    } catch{
+      msg.className='form-feedback err';
+      msg.textContent='Network error. Please try again.';
+    }
+  } else {
+    msg.className='form-feedback ok';
+    msg.textContent=`✓ Test drive booked for ${body.name} on ${body.date}! (Demo mode — run server.js for live bookings)`;
+    e.target.reset();
+  }
+});
+
+/* ── Newsletter ── */
+document.getElementById('nl-btn').addEventListener('click', async()=>{
+  const email = document.getElementById('nl-email').value;
+  const msg   = document.getElementById('nl-msg');
+  if(!email||!email.includes('@')){ msg.className='nl-feedback err'; msg.textContent='Please enter a valid email.'; return; }
+
+  if(API !== null){
+    try{
+      const r = await fetch(`${API}/api/newsletter`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+      const d = await r.json();
+      msg.className = r.ok ? 'nl-feedback ok' : 'nl-feedback err';
+      msg.textContent = r.ok ? `✓ ${d.message}` : d.error;
+      if(r.ok) document.getElementById('nl-email').value='';
+    } catch{ msg.className='nl-feedback err'; msg.textContent='Network error.'; }
+  } else {
+    msg.className='nl-feedback ok';
+    msg.textContent='✓ Subscribed successfully! (Demo mode)';
+    document.getElementById('nl-email').value='';
+  }
+});
+</script>
+</body>
+</html>
